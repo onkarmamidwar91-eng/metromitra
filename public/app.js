@@ -10,6 +10,9 @@
       simRide: 'Simulate ride',
       simHint: 'Auto-advances every 20s (no GPS needed)',
       footerNote: 'Works underground too — narrations cache as you ride.',
+      mapBtn: 'Map',
+      mapTitle: 'Pune Metro Line 3 Map',
+      mapSubtitle: 'Tap any station to jump there',
       currentLabel: 'CURRENT STATION',
       nextLabel: 'NEXT',
       terminal: 'Terminal station',
@@ -40,6 +43,9 @@
       simRide: 'सिमुलेट राइड (डेमो)',
       simHint: 'हर 20 सेकंड में अगला स्टेशन (GPS की ज़रूरत नहीं)',
       footerNote: 'अंडरग्राउंड में भी काम करता है — कहानियाँ कैश हो जाती हैं।',
+      mapBtn: 'मैप',
+      mapTitle: 'पुणे मेट्रो लाइन 3 मैप',
+      mapSubtitle: 'जाने के लिए किसी भी स्टेशन पर टैप करें',
       currentLabel: 'वर्तमान स्टेशन',
       nextLabel: 'अगला',
       terminal: 'अंतिम स्टेशन',
@@ -70,6 +76,9 @@
       simRide: 'सिम्युलेट राइड (डेमो)',
       simHint: 'दर २० सेकंदांनी पुढील स्थानक (GPS शिवाय)',
       footerNote: 'भूमिगत मार्गातही चालते — माहिती सेव्ह राहते.',
+      mapBtn: 'नकाशा',
+      mapTitle: 'पुणे मेट्रो मार्ग ३ नकाशा',
+      mapSubtitle: 'कोणत्याही स्थानकावर जाण्यासाठी टॅप करा',
       currentLabel: 'सध्याचे स्थानक',
       nextLabel: 'पुढील',
       terminal: 'शेवटचे स्थानक',
@@ -97,9 +106,9 @@
   const state = {
     stations: [],
     lang: sessionStorage.getItem('mml:lang') || 'en',
-    mode: 'idle', // 'idle' | 'gps' | 'demo'
+    mode: 'idle',
     currentIndex: 0,
-    direction: 1, // 1 = towards Maan, -1 = towards Civil Court
+    direction: 1,
     visited: new Set(),
     currentNarration: '',
     isSpeaking: false,
@@ -129,7 +138,9 @@
   const progressTrack = document.getElementById('progress-track');
   const currentStationName = document.getElementById('current-station-name');
   const nextStationName = document.getElementById('next-station-name');
+  const interchangeBadge = document.getElementById('interchange-badge');
   const narrationStatus = document.getElementById('narration-status');
+  const audioWave = document.getElementById('audio-wave');
   const gpsStatus = document.getElementById('gps-status');
   const narrationText = document.getElementById('narration-text');
   const playPauseBtn = document.getElementById('play-pause-btn');
@@ -138,11 +149,19 @@
   const skipBtn = document.getElementById('skip-btn');
   const nextStationBtn = document.getElementById('next-station-btn');
 
+  // Map modal DOM
+  const openMapBtn = document.getElementById('open-map-btn');
+  const mapModal = document.getElementById('map-modal');
+  const closeMapBtn = document.getElementById('close-map-btn');
+  const metroSvg = document.getElementById('metro-svg');
+  const mapStationList = document.getElementById('map-station-list');
+
   // Ask modal DOM
   const openAskBtn = document.getElementById('open-ask-btn');
   const askModal = document.getElementById('ask-modal');
   const closeAskBtn = document.getElementById('close-ask-btn');
   const askStationContext = document.getElementById('ask-station-context');
+  const quickChips = document.querySelectorAll('.chip-btn');
   const askForm = document.getElementById('ask-form');
   const askInput = document.getElementById('ask-input');
   const charCount = document.getElementById('char-count');
@@ -157,7 +176,6 @@
   const askAnswerText = document.getElementById('ask-answer-text');
   const speakAnswerBtn = document.getElementById('speak-answer-btn');
 
-  // Initialize Speech Recognition if supported
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (SpeechRecognition) {
     voiceAskBtn.hidden = false;
@@ -187,6 +205,9 @@
     document.getElementById('simulate-ride-hint').textContent = t('simHint');
     document.getElementById('home-footer-note').textContent = t('footerNote');
 
+    document.getElementById('map-btn-label').textContent = t('mapBtn');
+    document.getElementById('map-modal-title').textContent = t('mapTitle');
+    document.getElementById('map-subtitle').textContent = t('mapSubtitle');
     document.getElementById('current-label').textContent = t('currentLabel');
     document.getElementById('next-label').textContent = t('nextLabel');
     skipBtn.textContent = t('skip');
@@ -289,12 +310,16 @@
   }
 
   function updatePlayPauseButton() {
-    if (state.isSpeaking && !state.isPaused) {
+    const active = state.isSpeaking && !state.isPaused;
+    if (active) {
       playPauseIcon.textContent = '⏸';
       playPauseLabel.textContent = t('pause');
     } else {
       playPauseIcon.textContent = '▶';
       playPauseLabel.textContent = t('play');
+    }
+    if (audioWave) {
+      audioWave.hidden = !active;
     }
   }
 
@@ -321,6 +346,167 @@
     });
   }
 
+  function renderMetroMap() {
+    if (!state.stations.length || !metroSvg) return;
+
+    const width = 360;
+    const height = 440;
+    const padX = 36;
+    const padY = 38;
+
+    const lats = state.stations.map((s) => s.lat);
+    const lngs = state.stations.map((s) => s.lng);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLng = Math.min(...lngs);
+    const maxLng = Math.max(...lngs);
+
+    const project = (s) => {
+      const nx = (s.lng - minLng) / (maxLng - minLng || 1);
+      const ny = (maxLat - s.lat) / (maxLat - minLat || 1);
+      return {
+        x: Math.round(padX + nx * (width - padX * 2)),
+        y: Math.round(padY + ny * (height - padY * 2))
+      };
+    };
+
+    const points = state.stations.map((s) => ({ station: s, ...project(s) }));
+    const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+
+    const ns = 'http://www.w3.org/2000/svg';
+    metroSvg.innerHTML = '';
+
+    // Background grid / river hint
+    const bg = document.createElementNS(ns, 'rect');
+    bg.setAttribute('width', width);
+    bg.setAttribute('height', height);
+    bg.setAttribute('fill', '#080d18');
+    bg.setAttribute('rx', '12');
+    metroSvg.appendChild(bg);
+
+    // Subtle zone labels
+    const zones = [
+      { x: 18, y: 24, text: 'HINJEWADI / MAAN (NW)' },
+      { x: 195, y: 426, text: 'CENTRAL PUNE (SE)' }
+    ];
+    zones.forEach((z) => {
+      const txt = document.createElementNS(ns, 'text');
+      txt.setAttribute('x', z.x);
+      txt.setAttribute('y', z.y);
+      txt.setAttribute('fill', '#475569');
+      txt.setAttribute('font-size', '10');
+      txt.setAttribute('font-weight', '700');
+      txt.textContent = z.text;
+      metroSvg.appendChild(txt);
+    });
+
+    // Main Pink Line path
+    const glowPath = document.createElementNS(ns, 'path');
+    glowPath.setAttribute('d', pathD);
+    glowPath.setAttribute('fill', 'none');
+    glowPath.setAttribute('stroke', 'rgba(236, 72, 153, 0.28)');
+    glowPath.setAttribute('stroke-width', '10');
+    glowPath.setAttribute('stroke-linecap', 'round');
+    glowPath.setAttribute('stroke-linejoin', 'round');
+    metroSvg.appendChild(glowPath);
+
+    const routePath = document.createElementNS(ns, 'path');
+    routePath.setAttribute('d', pathD);
+    routePath.setAttribute('fill', 'none');
+    routePath.setAttribute('stroke', '#ec4899');
+    routePath.setAttribute('stroke-width', '4');
+    routePath.setAttribute('stroke-linecap', 'round');
+    routePath.setAttribute('stroke-linejoin', 'round');
+    metroSvg.appendChild(routePath);
+
+    const keyLabels = new Map([
+      [1, { label: 'Civil Court', dx: -68, dy: 4 }],
+      [2, { label: 'Shivaji Nagar', dx: -80, dy: -8 }],
+      [5, { label: 'Pune Univ.', dx: 10, dy: -6 }],
+      [11, { label: 'Balewadi HS', dx: 10, dy: 4 }],
+      [16, { label: 'Hinjewadi Ph 1', dx: 10, dy: -8 }],
+      [23, { label: 'Megapolis (Maan)', dx: 10, dy: 4 }]
+    ]);
+
+    points.forEach((p, idx) => {
+      const isCurrent = idx === state.currentIndex;
+      const isVisited = state.visited.has(idx);
+
+      if (isCurrent) {
+        const pulse = document.createElementNS(ns, 'circle');
+        pulse.setAttribute('cx', p.x);
+        pulse.setAttribute('cy', p.y);
+        pulse.setAttribute('r', '13');
+        pulse.setAttribute('fill', 'rgba(249, 115, 22, 0.3)');
+        metroSvg.appendChild(pulse);
+      }
+
+      const circle = document.createElementNS(ns, 'circle');
+      circle.setAttribute('cx', p.x);
+      circle.setAttribute('cy', p.y);
+      circle.setAttribute('r', isCurrent ? '7' : '5');
+      circle.setAttribute('fill', isCurrent ? '#f97316' : isVisited ? '#ec4899' : '#1e293b');
+      circle.setAttribute('stroke', isCurrent ? '#ffffff' : '#f9a8d4');
+      circle.setAttribute('stroke-width', isCurrent ? '2.5' : '1.5');
+      circle.style.cursor = 'pointer';
+      circle.addEventListener('click', () => {
+        mapModal.hidden = true;
+        goToStation(idx, true);
+      });
+      metroSvg.appendChild(circle);
+
+      const labelInfo = keyLabels.get(p.station.order);
+      if (labelInfo || isCurrent) {
+        const txt = document.createElementNS(ns, 'text');
+        const textVal = isCurrent
+          ? p.station.name.split(',')[0].slice(0, 22)
+          : labelInfo.label;
+        const dx = isCurrent && !labelInfo ? 10 : labelInfo ? labelInfo.dx : 10;
+        const dy = isCurrent && !labelInfo ? -8 : labelInfo ? labelInfo.dy : 0;
+        txt.setAttribute('x', Math.max(8, Math.min(width - 110, p.x + dx)));
+        txt.setAttribute('y', Math.max(16, Math.min(height - 10, p.y + dy)));
+        txt.setAttribute('fill', isCurrent ? '#fb923c' : '#cbd5e1');
+        txt.setAttribute('font-size', isCurrent ? '11' : '10');
+        txt.setAttribute('font-weight', isCurrent ? '700' : '600');
+        txt.textContent = textVal;
+        metroSvg.appendChild(txt);
+      }
+    });
+
+    // Populate clickable station list below SVG
+    mapStationList.innerHTML = '';
+    state.stations.forEach((st, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'map-list-item';
+      if (idx === state.currentIndex) btn.classList.add('current');
+
+      const num = document.createElement('span');
+      num.className = 'map-list-num';
+      num.textContent = `#${st.order}`;
+
+      const name = document.createElement('span');
+      name.className = 'map-list-name';
+      name.textContent = st.name;
+
+      btn.appendChild(num);
+      btn.appendChild(name);
+
+      if (idx === state.currentIndex) {
+        const tag = document.createElement('span');
+        tag.className = 'map-list-tag';
+        tag.textContent = 'HERE';
+        btn.appendChild(tag);
+      }
+
+      btn.addEventListener('click', () => {
+        mapModal.hidden = true;
+        goToStation(idx, true);
+      });
+      mapStationList.appendChild(btn);
+    });
+  }
+
   function updateStationDisplay() {
     if (!state.stations.length) return;
     const current = state.stations[state.currentIndex];
@@ -332,7 +518,14 @@
     stopCounter.textContent = `Stop ${current.order} of ${state.stations.length}`;
     directionBtn.textContent = state.direction === 1 ? t('towardsMaan') : t('towardsCivil');
 
+    if (interchangeBadge) {
+      interchangeBadge.hidden = !(current.order === 1 || current.order === 2);
+    }
+
     renderProgressTrack();
+    if (!mapModal.hidden) {
+      renderMetroMap();
+    }
   }
 
   function setStatusPill(text, kind) {
@@ -374,7 +567,7 @@
 
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (seq !== state.fetchSeq) return; // Stale response
+      if (seq !== state.fetchSeq) return;
 
       state.currentNarration = data.narration;
       narrationText.textContent = data.narration;
@@ -413,7 +606,6 @@
   function advanceNextStation() {
     let nextIdx = getNextIndex();
     if (nextIdx === null) {
-      // Reverse direction at terminal so continuous demo/ride loops smoothly
       state.direction *= -1;
       nextIdx = getNextIndex();
     }
@@ -536,7 +728,6 @@
     }, 1000);
   }
 
-  // Photo resize helper for fast mobile uploads
   function resizeImageFile(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -620,6 +811,20 @@
   skipBtn.addEventListener('click', stopSpeech);
   nextStationBtn.addEventListener('click', advanceNextStation);
 
+  // Map modal handlers
+  openMapBtn.addEventListener('click', () => {
+    mapModal.hidden = false;
+    renderMetroMap();
+  });
+
+  closeMapBtn.addEventListener('click', () => {
+    mapModal.hidden = true;
+  });
+
+  mapModal.addEventListener('click', (e) => {
+    if (e.target === mapModal) mapModal.hidden = true;
+  });
+
   // Ask modal handlers
   openAskBtn.addEventListener('click', () => {
     const current = state.stations[state.currentIndex];
@@ -635,6 +840,14 @@
 
   askModal.addEventListener('click', (e) => {
     if (e.target === askModal) askModal.hidden = true;
+  });
+
+  quickChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      askInput.value = chip.dataset.q || '';
+      charCount.textContent = `${askInput.value.length}/300`;
+      askInput.focus();
+    });
   });
 
   askInput.addEventListener('input', () => {
@@ -720,7 +933,6 @@
     }
   });
 
-  // Boot
   async function init() {
     applyLanguageUI();
     try {

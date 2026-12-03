@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1120" />
   <title>Metro Memory Lane — Pune Metro Audio Tour</title>
   <link rel="stylesheet" href="/styles.css" />
 </head>
@@ -12,14 +12,27 @@
     <!-- HOME SCREEN -->
     <main id="home-screen" class="screen active" aria-label="Home">
       <header class="hero">
-        <div class="brand-badge">
-          <span class="metro-dot" aria-hidden="true"></span>
-          <span>Pune Metro Line 3</span>
+        <div class="brand-row">
+          <div class="brand-badge">
+            <span class="metro-dot" aria-hidden="true"></span>
+            <span>Pune Metro Line 3 • Pink Line</span>
+          </div>
+          <span class="route-pill">23 Stops</span>
         </div>
         <h1>Metro Memory Lane</h1>
         <p class="hero-subtitle" id="home-subtitle">
           A live audio companion for Pune riders — stories, landmarks, and local food along Civil Court to Maan, Hinjewadi.
         </p>
+
+        <div class="route-preview-strip" aria-hidden="true">
+          <span>Civil Court</span>
+          <span class="route-line-mini"></span>
+          <span>Shivajinagar</span>
+          <span class="route-line-mini"></span>
+          <span>Balewadi</span>
+          <span class="route-line-mini"></span>
+          <span>Maan, Hinjewadi</span>
+        </div>
       </header>
 
       <section class="card lang-card" aria-labelledby="lang-heading">
@@ -42,14 +55,20 @@
 
       <section class="home-actions">
         <button id="start-ride-btn" type="button" class="btn btn-primary btn-xl">
-          <span id="start-ride-label">Start ride</span>
+          <span class="btn-title-row">🚆 <span id="start-ride-label">Start ride</span></span>
           <span class="btn-hint" id="start-ride-hint">Uses GPS to follow your train</span>
         </button>
 
         <button id="simulate-ride-btn" type="button" class="btn btn-secondary btn-xl">
-          <span id="simulate-ride-label">Simulate ride</span>
+          <span class="btn-title-row">▶ <span id="simulate-ride-label">Simulate ride</span></span>
           <span class="btn-hint" id="simulate-ride-hint">Auto-advances every 20s (no GPS needed)</span>
         </button>
+      </section>
+
+      <section class="how-strip" aria-label="Highlights">
+        <div class="how-chip">🎧 40s local stories</div>
+        <div class="how-chip">🗺️ Interactive route map</div>
+        <div class="how-chip">📶 Offline fallback</div>
       </section>
 
       <footer class="home-footer">
@@ -70,16 +89,21 @@
           <button type="button" class="pill-lang" data-lang="mr">मरा</button>
         </div>
 
-        <div id="mode-badge" class="mode-badge">Demo</div>
+        <button id="open-map-btn" type="button" class="icon-btn map-btn" aria-label="Open Metro Map">
+          🗺️ <span id="map-btn-label">Map</span>
+        </button>
       </header>
 
-      <!-- Subtle Progress Line -->
+      <!-- Progress Line + Mode Badge -->
       <section class="progress-section" aria-label="Route progress">
         <div class="progress-meta">
           <span id="stop-counter">Stop 1 of 23</span>
-          <button id="direction-btn" type="button" class="direction-toggle" title="Switch travel direction">
-            Towards Maan →
-          </button>
+          <div class="meta-right">
+            <span id="mode-badge" class="mode-badge">Demo</span>
+            <button id="direction-btn" type="button" class="direction-toggle" title="Switch travel direction">
+              Towards Maan →
+            </button>
+          </div>
         </div>
         <div id="progress-track" class="progress-track" role="list"></div>
       </section>
@@ -87,7 +111,10 @@
       <!-- Current & Next Station -->
       <section class="station-banner card">
         <div class="station-current">
-          <span class="eyebrow" id="current-label">CURRENT STATION</span>
+          <div class="station-top-row">
+            <span class="eyebrow" id="current-label">CURRENT STATION</span>
+            <span id="interchange-badge" class="interchange-badge" hidden>Interchange: Line 1 &amp; 2</span>
+          </div>
           <h2 id="current-station-name">Civil Court / District Court, Pune</h2>
         </div>
         <div class="station-next">
@@ -99,7 +126,12 @@
       <!-- Narration Text -->
       <section class="narration-card card" aria-live="polite">
         <div class="narration-header">
-          <span id="narration-status" class="status-pill">Ready</span>
+          <div class="status-group">
+            <span id="narration-status" class="status-pill">Ready</span>
+            <div id="audio-wave" class="audio-wave" aria-hidden="true" hidden>
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
           <span id="gps-status" class="gps-status"></span>
         </div>
         <div id="narration-text" class="narration-text">
@@ -128,6 +160,31 @@
       </section>
     </main>
 
+    <!-- METRO MAP MODAL -->
+    <div id="map-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="map-modal-title" hidden>
+      <div class="modal-sheet map-sheet">
+        <div class="modal-header">
+          <div>
+            <h2 id="map-modal-title">Pune Metro Line 3 Map</h2>
+            <p class="map-subtitle" id="map-subtitle">Tap any station to jump there</p>
+          </div>
+          <button id="close-map-btn" type="button" class="icon-btn" aria-label="Close map">✕</button>
+        </div>
+
+        <div class="map-legend">
+          <span class="legend-item"><span class="dot dot-current"></span> Current</span>
+          <span class="legend-item"><span class="dot dot-visited"></span> Visited</span>
+          <span class="legend-item"><span class="dot dot-upcoming"></span> Upcoming</span>
+        </div>
+
+        <div class="map-container">
+          <svg id="metro-svg" viewBox="0 0 360 440" class="metro-svg" role="img" aria-label="Interactive Pune Metro Line 3 geographic route map"></svg>
+        </div>
+
+        <div id="map-station-list" class="map-station-list" aria-label="Station list"></div>
+      </div>
+    </div>
+
     <!-- ASK MODAL -->
     <div id="ask-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ask-modal-title" hidden>
       <div class="modal-sheet">
@@ -137,6 +194,12 @@
         </div>
 
         <p id="ask-station-context" class="ask-context"></p>
+
+        <div class="quick-chips" id="quick-chips">
+          <button type="button" class="chip-btn" data-q="What local snack or food should I try near here?">🍲 Local food?</button>
+          <button type="button" class="chip-btn" data-q="What is the history or story behind this area?">🏛️ Local history?</button>
+          <button type="button" class="chip-btn" data-q="Any nice 10-minute walk or landmark nearby?">🚶 10-min walk?</button>
+        </div>
 
         <form id="ask-form" class="ask-form">
           <div class="input-row">
