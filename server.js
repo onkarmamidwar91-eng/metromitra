@@ -9,6 +9,7 @@ const PORT = Number(process.env.PORT) || 8080;
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
 const GEMINI_MODELS = [
   process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  'gemini-3.5-flash-lite',
   'gemini-flash-latest'
 ];
 const GEMINI_TIMEOUT_MS = 8000;
@@ -86,7 +87,7 @@ async function callGemini(parts, systemInstruction) {
       if (!response.ok) {
         const errText = await response.text().catch(() => '');
         lastErr = new Error(`Gemini HTTP ${response.status} (${model}): ${errText.slice(0, 120)}`);
-        if (response.status === 404) continue;
+        if (response.status === 404 || response.status === 503 || response.status === 429) continue;
         throw lastErr;
       }
 
