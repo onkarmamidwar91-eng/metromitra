@@ -1,0 +1,16 @@
+{
+  "name": "metro-memory-lane",
+  "version": "1.0.0",
+  "description": "Metro Memory Lane: Live multilingual audio tour for Pune Metro riders powered by Gemini.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0"
+  }
+}

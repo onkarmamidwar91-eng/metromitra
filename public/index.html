@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Metro Memory Lane — Pune Metro Audio Tour</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- HOME SCREEN -->
+    <main id="home-screen" class="screen active" aria-label="Home">
+      <header class="hero">
+        <div class="brand-badge">
+          <span class="metro-dot" aria-hidden="true"></span>
+          <span>Pune Metro Line 3</span>
+        </div>
+        <h1>Metro Memory Lane</h1>
+        <p class="hero-subtitle" id="home-subtitle">
+          A live audio companion for Pune riders — stories, landmarks, and local food along Civil Court to Maan, Hinjewadi.
+        </p>
+      </header>
+
+      <section class="card lang-card" aria-labelledby="lang-heading">
+        <h2 id="lang-heading" class="section-label">Choose your language</h2>
+        <div class="lang-grid" role="radiogroup" aria-label="Narration language">
+          <button type="button" class="lang-btn" data-lang="en" aria-checked="true">
+            <span class="lang-native">English</span>
+            <span class="lang-sub">EN</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="hi" aria-checked="false">
+            <span class="lang-native">हिन्दी</span>
+            <span class="lang-sub">HI</span>
+          </button>
+          <button type="button" class="lang-btn" data-lang="mr" aria-checked="false">
+            <span class="lang-native">मराठी</span>
+            <span class="lang-sub">MR</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="home-actions">
+        <button id="start-ride-btn" type="button" class="btn btn-primary btn-xl">
+          <span id="start-ride-label">Start ride</span>
+          <span class="btn-hint" id="start-ride-hint">Uses GPS to follow your train</span>
+        </button>
+
+        <button id="simulate-ride-btn" type="button" class="btn btn-secondary btn-xl">
+          <span id="simulate-ride-label">Simulate ride</span>
+          <span class="btn-hint" id="simulate-ride-hint">Auto-advances every 20s (no GPS needed)</span>
+        </button>
+      </section>
+
+      <footer class="home-footer">
+        <p id="home-footer-note">Works underground too — narrations cache as you ride.</p>
+      </footer>
+    </main>
+
+    <!-- RIDE SCREEN -->
+    <main id="ride-screen" class="screen" aria-label="Active Ride" hidden>
+      <header class="ride-topbar">
+        <button id="back-home-btn" type="button" class="icon-btn" aria-label="Back to home">
+          ← Home
+        </button>
+
+        <div class="midride-lang" role="group" aria-label="Switch language">
+          <button type="button" class="pill-lang" data-lang="en">EN</button>
+          <button type="button" class="pill-lang" data-lang="hi">हिं</button>
+          <button type="button" class="pill-lang" data-lang="mr">मरा</button>
+        </div>
+
+        <div id="mode-badge" class="mode-badge">Demo</div>
+      </header>
+
+      <!-- Subtle Progress Line -->
+      <section class="progress-section" aria-label="Route progress">
+        <div class="progress-meta">
+          <span id="stop-counter">Stop 1 of 23</span>
+          <button id="direction-btn" type="button" class="direction-toggle" title="Switch travel direction">
+            Towards Maan →
+          </button>
+        </div>
+        <div id="progress-track" class="progress-track" role="list"></div>
+      </section>
+
+      <!-- Current & Next Station -->
+      <section class="station-banner card">
+        <div class="station-current">
+          <span class="eyebrow" id="current-label">CURRENT STATION</span>
+          <h2 id="current-station-name">Civil Court / District Court, Pune</h2>
+        </div>
+        <div class="station-next">
+          <span class="eyebrow" id="next-label">NEXT</span>
+          <span id="next-station-name">Shivaji Nagar</span>
+        </div>
+      </section>
+
+      <!-- Narration Text -->
+      <section class="narration-card card" aria-live="polite">
+        <div class="narration-header">
+          <span id="narration-status" class="status-pill">Ready</span>
+          <span id="gps-status" class="gps-status"></span>
+        </div>
+        <div id="narration-text" class="narration-text">
+          Tap Play to hear the story of this neighborhood.
+        </div>
+      </section>
+
+      <!-- One-handed bottom controls -->
+      <section class="controls-dock">
+        <div class="primary-controls">
+          <button id="play-pause-btn" type="button" class="btn btn-primary btn-play">
+            <span id="play-pause-icon" aria-hidden="true">▶</span>
+            <span id="play-pause-label">Play</span>
+          </button>
+          <button id="skip-btn" type="button" class="btn btn-outline btn-skip" aria-label="Skip narration">
+            Skip
+          </button>
+          <button id="next-station-btn" type="button" class="btn btn-secondary btn-next">
+            Next station →
+          </button>
+        </div>
+
+        <button id="open-ask-btn" type="button" class="btn btn-accent btn-ask">
+          💬 <span id="ask-btn-label">Ask about this place</span>
+        </button>
+      </section>
+    </main>
+
+    <!-- ASK MODAL -->
+    <div id="ask-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ask-modal-title" hidden>
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="ask-modal-title">Ask about this place</h2>
+          <button id="close-ask-btn" type="button" class="icon-btn" aria-label="Close">✕</button>
+        </div>
+
+        <p id="ask-station-context" class="ask-context"></p>
+
+        <form id="ask-form" class="ask-form">
+          <div class="input-row">
+            <textarea
+              id="ask-input"
+              rows="3"
+              maxlength="300"
+              placeholder="Ask about local history, food, or landmarks..."
+            ></textarea>
+          </div>
+
+          <div class="ask-tools">
+            <button id="voice-ask-btn" type="button" class="btn btn-outline btn-sm" hidden>
+              🎤 <span id="voice-ask-label">Speak</span>
+            </button>
+            <label class="btn btn-outline btn-sm file-label">
+              📷 <span id="photo-ask-label">Add photo</span>
+              <input id="photo-input" type="file" accept="image/*" capture="environment" hidden />
+            </label>
+            <span id="char-count" class="char-count">0/300</span>
+          </div>
+
+          <div id="photo-preview-wrap" class="photo-preview-wrap" hidden>
+            <img id="photo-preview" alt="Selected place photo" />
+            <button id="remove-photo-btn" type="button" class="btn btn-outline btn-sm">Remove photo</button>
+          </div>
+
+          <button id="submit-ask-btn" type="submit" class="btn btn-primary btn-lg">
+            Ask Gemini
+          </button>
+        </form>
+
+        <div id="ask-answer-box" class="ask-answer-box" hidden>
+          <p id="ask-answer-text" class="ask-answer-text"></p>
+          <button id="speak-answer-btn" type="button" class="btn btn-outline btn-sm">
+            🔊 Listen
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

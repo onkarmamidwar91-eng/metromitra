@@ -1,0 +1,163 @@
+[
+  {
+    "order": 1,
+    "name": "Civil Court / District Court, Pune",
+    "lat": 18.5273,
+    "lng": 73.8565,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 2,
+    "name": "Shivaji Nagar",
+    "lat": 18.5308,
+    "lng": 73.8525,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 3,
+    "name": "Agriculture College",
+    "lat": 18.5365,
+    "lng": 73.8442,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 4,
+    "name": "Bhosale Nagar",
+    "lat": 18.5442,
+    "lng": 73.8355,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 5,
+    "name": "Savitribai Phule Pune University",
+    "lat": 18.5529,
+    "lng": 73.8256,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 6,
+    "name": "Sakal Nagar",
+    "lat": 18.5568,
+    "lng": 73.8165,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 7,
+    "name": "Aundh",
+    "lat": 18.5602,
+    "lng": 73.8072,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 8,
+    "name": "Baner Pashan Link Road",
+    "lat": 18.5592,
+    "lng": 73.7975,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 9,
+    "name": "Baner Gaon",
+    "lat": 18.5590,
+    "lng": 73.7885,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 10,
+    "name": "Balewadi Phata",
+    "lat": 18.5635,
+    "lng": 73.7795,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 11,
+    "name": "Balewadi High Street",
+    "lat": 18.5682,
+    "lng": 73.7745,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 12,
+    "name": "R K Laxman Museum",
+    "lat": 18.5720,
+    "lng": 73.7690,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 13,
+    "name": "Mitcon",
+    "lat": 18.5752,
+    "lng": 73.7642,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 14,
+    "name": "Shree Shiv Chhatrapati Sports Complex",
+    "lat": 18.5785,
+    "lng": 73.7605,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 15,
+    "name": "Wakad Chowk",
+    "lat": 18.5845,
+    "lng": 73.7540,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 16,
+    "name": "Hinjewadi Phase I",
+    "lat": 18.5902,
+    "lng": 73.7465,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 17,
+    "name": "Shree Shiv Chhatrapati Shivaji Maharaj Chowk",
+    "lat": 18.5915,
+    "lng": 73.7395,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 18,
+    "name": "Padmabhushan Chowk",
+    "lat": 18.5920,
+    "lng": 73.7320,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 19,
+    "name": "Hinjewadi Phase II - Circle I",
+    "lat": 18.5932,
+    "lng": 73.7245,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 20,
+    "name": "Hinjewadi Phase II - Circle II",
+    "lat": 18.5910,
+    "lng": 73.7175,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 21,
+    "name": "Maan Bus Depot",
+    "lat": 18.5875,
+    "lng": 73.7110,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 22,
+    "name": "Maan - MIDC Circle, Phase II",
+    "lat": 18.5842,
+    "lng": 73.7045,
+    "note": "TODO verify exact platform coordinates"
+  },
+  {
+    "order": 23,
+    "name": "Megapolis Circle, Maan",
+    "lat": 18.5815,
+    "lng": 73.6980,
+    "note": "TODO verify exact platform coordinates"
+  }
+]
