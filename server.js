@@ -7,7 +7,10 @@ const { getFallbackNarration, getAskFallback } = require('./fallbacks');
 const app = express();
 const PORT = Number(process.env.PORT) || 8080;
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
-const GEMINI_MODEL = 'gemini-2.5-flash';
+const GEMINI_MODELS = [
+  process.env.GEMINI_MODEL || 'gemini-3.8-flash',
+  'gemini-flash-latest'
+];
 const GEMINI_TIMEOUT_MS = 8000;
 
 const LANG_NAMES = {
@@ -56,43 +59,49 @@ async function callGemini(parts, systemInstruction) {
   const timer = setTimeout(() => controller.abort(), GEMINI_TIMEOUT_MS);
 
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: systemInstruction }]
-        },
-        contents: [
-          {
-            role: 'user',
-            parts
+    let lastErr;
+    for (const model of GEMINI_MODELS) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          contents: [
+            {
+              role: 'user',
+              parts
+            }
+          ],
+          generationConfig: {
+            temperature: 0.6,
+            maxOutputTokens: 260
           }
-        ],
-        generationConfig: {
-          temperature: 0.6,
-          maxOutputTokens: 260
-        }
-      })
-    });
+        })
+      });
 
-    if (!response.ok) {
-      const errText = await response.text().catch(() => '');
-      throw new Error(`Gemini HTTP ${response.status}: ${errText.slice(0, 120)}`);
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        lastErr = new Error(`Gemini HTTP ${response.status} (${model}): ${errText.slice(0, 120)}`);
+        if (response.status === 404) continue;
+        throw lastErr;
+      }
+
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p.text || '')
+        .join(' ')
+        .trim();
+
+      if (!text) {
+        throw new Error('Empty Gemini response');
+      }
+      return text;
     }
-
-    const data = await response.json();
-    const text = data?.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text || '')
-      .join(' ')
-      .trim();
-
-    if (!text) {
-      throw new Error('Empty Gemini response');
-    }
-    return text;
+    throw lastErr || new Error('No Gemini model available');
   } finally {
     clearTimeout(timer);
   }
